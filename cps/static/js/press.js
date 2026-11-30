@@ -495,6 +495,16 @@
                 }
             });
         });
+        // the 3D version of the current view, where WebGL is available
+        var link3d = section.querySelector("[data-press-3d]");
+        if (link3d) {
+            try {
+                link3d.hidden = !doc.createElement("canvas").getContext("webgl2");
+            } catch (e) { /* stays hidden */ }
+            link3d.addEventListener("click", function () {
+                link3d.href = link3d.href.split("?")[0] + "?view=" + listing.getAttribute("data-view");
+            });
+        }
         roomForStage.addEventListener("change", function () {
             apply(listing.getAttribute("data-view"));
         });

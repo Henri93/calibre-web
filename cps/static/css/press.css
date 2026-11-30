@@ -560,6 +560,7 @@ body.press::before {
 }
 
 .press-view-toggle .press-icon-btn { height: 30px; min-width: 34px; padding: 0 8px; }
+.press-view-toggle .press-icon-btn[hidden] { display: none; }
 .press-view-toggle .press-icon-btn .bi { font-size: 0.95rem; }
 
 .press-view-toggle .press-icon-btn[aria-pressed="true"] {
@@ -620,7 +621,8 @@ body.press::before {
 .pbook {
   --w: 150px;
   --h: calc(var(--w) * 1.5);
-  --d: calc(var(--w) * (0.13 + var(--seed, 6) * 0.007));
+  /* thickness follows the page count (--thick, set per book by the templates) */
+  --d: calc(var(--w) * var(--thick, 0.2));
   --book: hsl(calc(var(--seed, 6) * 47), 16%, 24%);
   --book-ink: #f1ebdd;
   /* orientation of the volume; the modes below only ever change these */
@@ -748,7 +750,7 @@ body.press::before {
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--press-serif);
-  font-size: clamp(11px, calc(var(--d) * 0.42), 19px);
+  font-size: min(19px, calc(var(--d) * 0.5));
   font-weight: 500;
   line-height: var(--d);
   letter-spacing: 0.01em;
@@ -760,7 +762,7 @@ body.press::before {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: clamp(8px, calc(var(--d) * 0.24), 11px);
+  font-size: min(11px, calc(var(--d) * 0.3));
   line-height: var(--d);
   letter-spacing: 0.14em;
   text-transform: uppercase;

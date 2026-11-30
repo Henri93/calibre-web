@@ -16,17 +16,26 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-"""The library as a walk-in bookcase (WebXR, built with the Immersive Web SDK; sources in /xr)."""
+"""The Press theme's two views of the library with real 3D books (WebXR, Immersive Web SDK; sources in /xr)."""
 
-from flask import Blueprint, jsonify, render_template, request, url_for
+from flask import Blueprint, g, jsonify, render_template, request, url_for
 from flask_babel import gettext as _
 
-from . import calibre_db, config, db
+from . import calibre_db, config, db, pagecount
 from .usermanagement import login_required_if_no_ano
 
 library3d = Blueprint('library3d', __name__)
 
 MAX_BOOKS = 600
+
+
+@library3d.app_template_filter('press_thickness')
+def press_thickness(book):
+    """Thickness of a volume relative to the width of its cover, from its page count."""
+    try:
+        return pagecount.thickness(book)
+    except Exception:       # never let a drawing detail break a page
+        return 0.2
 
 
 @library3d.route("/library3d")
@@ -50,6 +59,8 @@ def list_library3d():
              .order_by(db.Books.timestamp.desc())
              .limit(limit)
              .all())
+    # this request is the one place that wants every book's page count at once
+    g._press_page_files = -len(books)
     rows = []
     for book in books:
         stamp = book.last_modified.strftime("%Y%m%d%H%M%S") if book.last_modified else ""
@@ -58,6 +69,8 @@ def list_library3d():
             "title": book.title,
             "authors": [author.name.replace('|', ',') for author in book.authors],
             "series": book.series[0].name if book.series else "",
+            "pages": pagecount.pages(book),
+            "thickness": pagecount.thickness(book),
             "cover": url_for('web.get_cover', book_id=book.id, resolution='md', c=stamp),
             "url": url_for('web.show_book', book_id=book.id),
         })

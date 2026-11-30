@@ -12,7 +12,7 @@
 <div class="single press-detail" data-book-id="{{ entry.id }}">
     <section class="press-hero">
         <div class="press-hero-stage">
-            <div class="pbook press-hero-book cover" data-book-id="{{ entry.id }}" style="--seed: {{ (entry.id * 7) % 17 }}">
+            <div class="pbook press-hero-book cover" data-book-id="{{ entry.id }}" style="--seed: {{ (entry.id * 7) % 17 }}; --thick: {{ entry|press_thickness }}">
                 <div class="pbook-link" title="{{ entry.title }}">
                     {{ book_faces(entry, cover_id='detailcover', eager=True) }}
                 </div>

@@ -60,7 +60,7 @@
 {# One book of a listing. `entry` is a row of the listing queries: entry.Books plus the read flag in entry[2] #}
 {% macro press_book(entry, dom_id='books', series_link=True) -%}
   {% set book = entry.Books %}
-  <article class="pbook book session" id="{{ dom_id }}" data-book-id="{{ book.id }}" style="--seed: {{ (book.id * 7) % 17 }}">
+  <article class="pbook book session" id="{{ dom_id }}" data-book-id="{{ book.id }}" style="--seed: {{ (book.id * 7) % 17 }}; --thick: {{ book|press_thickness }}">
     <a class="pbook-link" href="{{ url_for('web.show_book', book_id=book.id) }}" title="{{ book.title }}">
       {{ book_faces(book) }}
       {% if entry[2] == True %}<span class="pbook-read" title="{{_('Read')}}"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">{{_('Read')}}</span></span>{% endif %}
@@ -118,6 +118,8 @@
   <div class="press-view-toggle" role="group" aria-label="{{_('View')}}">
     <button type="button" class="press-icon-btn" data-press-view="stack" title="{{_('Books')}} — stack" aria-pressed="false"><i class="bi bi-layers" aria-hidden="true"></i></button>
     <button type="button" class="press-icon-btn" data-press-view="grid" title="{{_('Books')}} — {{_('Grid')}}" aria-pressed="false"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
+    {# the same two views with real 3D books; shown by press.js when the browser can draw them #}
+    <a class="press-icon-btn" data-press-3d href="{{ url_for('library3d.show_library3d') }}" title="{{_('Books')}} — 3D / VR" hidden><i class="bi bi-badge-3d" aria-hidden="true"></i></a>
   </div>
 {%- endmacro %}
 

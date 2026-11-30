@@ -1,4 +1,5 @@
-/* Page chrome around the 3D library (cps/static/xr, sources in /xr) */
+/* Page around the 3D views of the library (scene in cps/static/xr, sources in /xr).
+   Colours, type and the text beside the pile follow css/press.css. */
 
 @font-face {
   font-family: "Newsreader";
@@ -8,6 +9,8 @@
   src: url("fonts/press/newsreader-latin-wght-normal.woff2") format("woff2");
 }
 
+:root { --l3d-glow: 34, 30, 26; }
+
 html,
 body {
   height: 100%;
@@ -15,75 +18,119 @@ body {
   overflow: hidden;
   background: #121110;
   color: #ece6da;
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+}
+
+/* the same soft light in the colour of the book in focus as in the theme */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90vw 70vh at 72% 38%, rgba(var(--l3d-glow), 0.38), transparent 70%),
+    radial-gradient(60vw 50vh at 8% 100%, rgba(var(--l3d-glow), 0.16), transparent 70%);
 }
 
 #scene {
   position: fixed;
   inset: 0;
   touch-action: none;
-  cursor: grab;
 }
 
-#scene:active { cursor: grabbing; }
 #scene.is-pointing { cursor: pointer; }
 #scene canvas { display: block; width: 100%; height: 100%; }
 
+/* top and bottom of the pile fade out like in the theme's stack */
+body[data-view="stack"] #scene {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+body[data-view="grid"] #scene {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 94%, transparent 100%);
+}
+
 .l3d-bar {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  left: 16px;
-  right: 16px;
+  top: max(10px, env(safe-area-inset-top));
+  left: clamp(16px, 4vw, 56px);
+  right: clamp(16px, 4vw, 56px);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   pointer-events: none;
 }
 
-.l3d-btn {
+.l3d-tools { display: flex; align-items: center; gap: 10px; }
+
+.l3d-btn,
+.l3d-icon {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 18px;
-  border: 1px solid rgba(236, 230, 218, 0.22);
+  justify-content: center;
+  gap: 10px;
   border-radius: 999px;
-  background: rgba(18, 17, 16, 0.6);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   color: #ece6da;
   font: inherit;
-  font-size: 0.84rem;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, gap 0.3s cubic-bezier(0.22, 0.8, 0.22, 1);
 }
 
-.l3d-btn:hover { background: rgba(236, 230, 218, 0.12); }
+.l3d-btn {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid rgba(236, 230, 218, 0.22);
+  background: rgba(18, 17, 16, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.l3d-btn:hover { background: #ece6da; border-color: #ece6da; color: #121110; }
 .l3d-btn[hidden] { display: none; }
+.l3d-primary { background: #ece6da; border-color: #ece6da; color: #1b1509; }
+.l3d-primary:hover { background: #e3b66f; border-color: #e3b66f; }
 
-.l3d-primary {
-  background: #ece6da;
-  border-color: #ece6da;
-  color: #1b1509;
+.l3d-toggle {
+  pointer-events: auto;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(236, 230, 218, 0.11);
+  border-radius: 999px;
+  background: rgba(18, 17, 16, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
-.l3d-primary:hover { background: #e3b66f; border-color: #e3b66f; }
+.l3d-icon {
+  width: 34px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: #b9b2a5;
+  font-size: 0.95rem;
+}
+
+.l3d-icon:hover { background: rgba(236, 230, 218, 0.09); color: #ece6da; }
+.l3d-icon[aria-pressed="true"] { background: #ece6da; color: #121110; }
 
 .l3d-status {
   position: fixed;
   left: 50%;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  bottom: max(18px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(18, 17, 16, 0.6);
-  color: #b9b2a5;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  color: #857f74;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
   white-space: nowrap;
   pointer-events: none;
   transition: opacity 0.6s ease;
@@ -91,46 +138,70 @@ body {
 
 .l3d-status.is-quiet { opacity: 0; }
 
+/* the text that follows the book in focus: same place and type as beside the theme's pile */
 .l3d-card {
   position: fixed;
-  left: max(16px, 4vw);
-  bottom: max(26px, 8vh);
-  width: min(26rem, calc(100vw - 32px));
-  padding: 22px 24px 20px;
-  border: 1px solid rgba(236, 230, 218, 0.14);
-  border-radius: 18px;
-  background: rgba(18, 17, 16, 0.78);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  animation: l3d-rise 0.5s cubic-bezier(0.22, 0.8, 0.22, 1) both;
+  left: clamp(16px, 4vw, 56px);
+  top: 50%;
+  width: min(30rem, 38vw);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
 }
 
 .l3d-card[hidden] { display: none; }
+.l3d-card > * { pointer-events: auto; }
+
+.l3d-card.is-fresh > * {
+  animation: l3d-rise 0.7s cubic-bezier(0.22, 0.8, 0.22, 1) both;
+}
+
+.l3d-card.is-fresh > :nth-child(2) { animation-delay: 55ms; }
+.l3d-card.is-fresh > :nth-child(3) { animation-delay: 110ms; }
+.l3d-card.is-fresh > :nth-child(4) { animation-delay: 165ms; }
+.l3d-card.is-fresh > :nth-child(5) { animation-delay: 220ms; }
 
 @keyframes l3d-rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(18px); }
 }
+
+.l3d-count {
+  margin-bottom: 22px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #857f74;
+  font-variant-numeric: tabular-nums;
+}
+
+.l3d-count #card-index { color: #e3b66f; }
 
 .l3d-author {
   margin: 0 0 6px;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #b9b2a5;
 }
 
 .l3d-title {
-  margin: 0;
-  font-family: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
+  margin: 0 0 14px;
+  font-family: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-weight: 400;
-  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .l3d-series {
-  margin: 8px 0 0;
+  margin: 0 0 6px;
   font-family: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
   font-style: italic;
   color: #857f74;
@@ -138,8 +209,31 @@ body {
 
 .l3d-series:empty { display: none; }
 
-.l3d-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
+.l3d-open { margin-top: 22px; background: transparent; }
+.l3d-open:hover { gap: 16px; }
+
+@media (max-width: 759.98px) {
+  .l3d-bar > .l3d-btn span { display: none; }
+
+  /* on a phone the text lies over the foot of the pile */
+  .l3d-card {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    transform: none;
+    padding: 90px clamp(16px, 4vw, 56px) max(28px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(18, 17, 16, 0), rgba(18, 17, 16, 0.96) 38%, #121110 64%);
+  }
+
+  .l3d-count,
+  .l3d-series { display: none; }
+  .l3d-title { font-size: 1.6rem; -webkit-line-clamp: 2; margin-bottom: 0; }
+  .l3d-open { margin-top: 14px; }
+  .l3d-status { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l3d-card.is-fresh > * { animation: none; }
 }

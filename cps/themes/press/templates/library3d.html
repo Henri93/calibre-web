@@ -12,20 +12,25 @@
   </head>
   <body>
     <div id="scene" data-books="{{ url_for('library3d.list_library3d') }}"
-         data-open="{{_('Book Details')}}" data-back="{{_('Back')}}"></div>
+         data-open="{{_('Book Details')}}" data-hint="{{_('Books')}} ↕ · trigger"
+         data-help="↑ ↓ · {{_('Book Details')}}: Enter" data-empty="{{_('No Results Found')}}"></div>
     <header class="l3d-bar">
       <a class="l3d-btn" href="{{ url_for('web.index') }}" title="{{_('Back')}}"><i class="bi bi-arrow-left" aria-hidden="true"></i> <span>{{instance}}</span></a>
-      <button type="button" class="l3d-btn l3d-primary" id="enter-vr" hidden><i class="bi bi-headset-vr" aria-hidden="true"></i> <span>VR</span></button>
+      <div class="l3d-tools">
+        <div class="l3d-toggle" role="group" aria-label="{{_('View')}}">
+          <button type="button" class="l3d-icon" data-view="stack" title="{{_('Books')}} — stack" aria-pressed="false"><i class="bi bi-layers" aria-hidden="true"></i></button>
+          <button type="button" class="l3d-icon" data-view="grid" title="{{_('Books')}} — {{_('Grid')}}" aria-pressed="false"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
+        </div>
+        <button type="button" class="l3d-btn l3d-primary" id="enter-vr" hidden><i class="bi bi-headset-vr" aria-hidden="true"></i> <span>VR</span></button>
+      </div>
     </header>
-    <div class="l3d-status" id="status" role="status">…</div>
-    <aside class="l3d-card" id="card" hidden>
+    <div class="l3d-status is-quiet" id="status" role="status"></div>
+    <aside class="l3d-card" id="card" hidden aria-live="polite">
+      <div class="l3d-count"><span id="card-index">01</span> <span id="card-total"></span></div>
       <p class="l3d-author" id="card-author"></p>
       <h1 class="l3d-title" id="card-title"></h1>
       <p class="l3d-series" id="card-series"></p>
-      <div class="l3d-actions">
-        <a class="l3d-btn l3d-primary" id="card-open" href="#">{{_('Book Details')}} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        <button type="button" class="l3d-btn" id="card-close">{{_('Close')}}</button>
-      </div>
+      <a class="l3d-btn l3d-open" id="card-open" href="#"><span>{{_('Book Details')}}</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </aside>
     {# no cache-busting query here: the chunks import each other by plain URL and must resolve to the same modules #}
     <script type="module" src="{{ url_for('static', filename='xr/library3d.js').split('?')[0] }}"></script>

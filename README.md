@@ -58,55 +58,31 @@ for existing ones under *Admin → Edit UI Configuration → Theme*. The stock t
 
 The theme consists of `cps/themes/press/`, `cps/static/css/press.css` and `cps/static/js/press.js`.
 
-### The library in 3D and VR
+### Book thickness
 
-*Browse → Books — 3D / VR* (`/library3d`) shows the newest books as a curved bookcase around you,
-built with Meta's [Immersive Web SDK](https://iwsdk.dev). Point at a book and it slides out of its
-row; select it and it comes to you with its cover; select it again to open its page.
+Every volume is drawn as thick as its page count makes it. Calibre libraries rarely store a page
+count, so it is taken from Calibre's own count where the library has one, otherwise from the amount
+of text in the EPUB (read from the archive's directory, not unpacked) or the PDF's page count, and
+as a last resort guessed from the file size. Results are cached in `press-pages.json` in the settings
+directory; the library itself is never written.
 
-- In a normal browser: drag (or swipe, or use ← →) to look around, click or tap to pick a book.
-- In a headset (Meta Quest and other WebXR devices): open the page in the headset's browser and
-  press **VR**. Point a controller and pull the trigger to pick a book; a picked book can be grabbed
-  and turned. Browsers only allow immersive sessions on **HTTPS** pages, so the VR button appears
-  only when Calibre-Web is reached over HTTPS (its own certificate settings, a reverse proxy, or
-  e.g. `tailscale serve`).
+### The same views in 3D and VR
+
+The **3D** button next to the pile/grid switch (or *Browse → Books — 3D / VR*, `/library3d`) shows
+the same two views, in the same style, with the books as real three-dimensional objects, built with
+Meta's [Immersive Web SDK](https://iwsdk.dev). It shows the newest 240 books.
+
+- **Pile:** wheel, swipe, ↑ ↓ or a click on a lying book move one book at a time; the book in focus
+  stands up next to its title. A click on it opens its page.
+- **Grid:** books come forward when pointed at; wheel or drag scrolls; a click opens the book.
+- **In a headset** (Meta Quest and other WebXR devices) press **VR**: the views are placed within
+  reach, thumbsticks page and scroll, the trigger picks, and a book taken from the grid can be
+  grabbed and turned. Browsers only allow immersive sessions on **HTTPS** pages, so the VR button
+  appears only when Calibre-Web is reached over HTTPS (its own certificate settings, a reverse
+  proxy, or e.g. `tailscale serve`).
 - Sources are in `xr/`; the built scene is committed in `cps/static/xr/`, so the server needs no
   Node. Rebuild with `cd xr && npm install && npm run build`. Controller models are served from the
   instance itself, nothing is fetched from other hosts.
-
-### Moving an existing Calibre-Web installation to this fork
-
-Accounts, passwords, shelves, read states, Kobo sync state and all settings live in the settings
-directory (`app.db`, `gdrive.db`, `.key`); book metadata lives in the Calibre library
-(`metadata.db`). This fork reads and writes both exactly like upstream, so it runs on the existing
-files in place. `press_migrate.py` makes the switch verifiable:
-
-```bash
-python3 press_migrate.py inspect --config ~/.calibre-web   # read-only: accounts, shelves, library, integrity
-python3 press_migrate.py migrate --config ~/.calibre-web   # with Calibre-Web stopped
-```
-
-`migrate` checks the integrity of all databases, writes a snapshot to
-`<settings>/backups/press-<timestamp>/` (including `.key` and a copy of `metadata.db`), rehearses the
-schema upgrade on a copy, applies it, and then compares every account and every row of user data
-with the state before. If anything differs, the backup is put back and the command fails. The
-Calibre library is never written; this is verified by checksum. `rollback` restores a snapshot.
-
-For a systemd-managed installation (for example a `pip` install on a Raspberry Pi) one script does
-all of it and leaves the previous installation untouched:
-
-```bash
-git clone -b press-theme https://github.com/Henri93/calibre-web.git ~/calibre-web-press
-cd ~/calibre-web-press
-./press_install.sh --check      # optional: report only, changes nothing
-./press_install.sh              # own virtualenv, migrate, restart the service from this checkout
-./press_install.sh --uninstall  # back to the previous installation
-```
-
-It creates `venv/` inside the checkout, installs the optional packages the old installation had,
-stops the service, runs the migration, and activates the checkout through a systemd drop-in
-(`/etc/systemd/system/<service>.service.d/press.conf`) that keeps the same settings directory via
-`CALIBRE_DBPATH`. Updating later is `git pull && ./press_install.sh`.
 
 ## Features
 
