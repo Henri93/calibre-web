@@ -83,17 +83,21 @@ case "$OLD_EXEC" in *" "*) OLD_ARGS=${OLD_EXEC#* } ;; esac
 case "$OLD_ARGS" in *cps.py*) OLD_ARGS=$(printf '%s' "$OLD_ARGS" | sed 's/^[^ ]*cps\.py *//') ;; esac
 OLD_PIP=$(dirname "$OLD_BIN")/pip
 
-step "1/4  Python environment in $VENV"
+step "1/4  Python environment in $VENV (the running service keeps serving meanwhile)"
 [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
-"$VENV/bin/pip" install --quiet --upgrade pip
-"$VENV/bin/pip" install --quiet -r "$HERE/requirements.txt"
+# small boards have little memory: install at lowest priority, from wheels, without pip's cache
+GENTLE=
+command -v nice >/dev/null 2>&1 && GENTLE="nice -n 19"
+command -v ionice >/dev/null 2>&1 && GENTLE="$GENTLE ionice -c 3"
+PIP="$GENTLE $VENV/bin/pip install --quiet --no-cache-dir --prefer-binary --disable-pip-version-check"
+$PIP -r "$HERE/requirements.txt"
 # optional features (Kobo sync, metadata providers, LDAP, ...) follow the old installation
 if [ -x "$OLD_PIP" ] && [ "$OLD_PIP" != "$VENV/bin/pip" ]; then
     "$OLD_PIP" list --format=freeze 2>/dev/null | sed 's/==.*//' | tr 'A-Z_' 'a-z-' > "$VENV/.old-packages"
     grep -v '^ *#' "$HERE/optional-requirements.txt" | grep -v '^ *$' | while IFS= read -r requirement; do
         name=$(printf '%s' "$requirement" | sed 's/[<>=!~;[ ].*//' | tr 'A-Z_' 'a-z-')
         if grep -qx "$name" "$VENV/.old-packages"; then
-            "$VENV/bin/pip" install --quiet "$requirement" || echo "  (optional package $name could not be installed)"
+            $PIP "$requirement" || echo "  (optional package $name could not be installed)"
         fi
     done
 fi

@@ -270,6 +270,7 @@
         this.active = -1;
         this.books.forEach(function (book) {
             book.classList.remove("is-active", "is-far");
+            book.style.removeProperty("z-index");
             book.style.removeProperty("--x");
             book.style.removeProperty("--y");
             book.style.removeProperty("--tilt-x");
@@ -310,6 +311,8 @@
             var distance = Math.abs(i - a);
             book.classList.toggle("is-active", i === a);
             book.classList.toggle("is-far", distance > this.reach);
+            // a book nearer to the one in focus always covers the one behind it
+            book.style.zIndex = String(1000 - distance);
             if (distance <= this.reach + 3) {
                 // covers of the neighbourhood are needed for their spine colour
                 var img = book.querySelector(".pbook-cover");

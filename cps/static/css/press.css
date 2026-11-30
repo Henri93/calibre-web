@@ -959,7 +959,9 @@ body.press::before {
     height: 100%;
     perspective: 1900px;
     perspective-origin: 50% 50%;
-    transform-style: preserve-3d;
+    /* every book is its own 3D scene; which book covers which is decided by z-index (see press.js),
+       because browsers disagree on depth-sorting neighbouring volumes */
+    transform-style: flat;
   }
 
   [data-view="stack"] .pbook {
@@ -998,7 +1000,6 @@ body.press::before {
     --ry: calc(32deg + var(--tilt-y, 0deg));
     --rx: calc(4deg + var(--tilt-x, 0deg));
     --tz: 0px;
-    z-index: 2;
   }
 
   [data-view="stack"] .pbook.is-active .pbook-sheen { --sheen: -20%; transition-delay: 0.35s; }
