@@ -1,0 +1,126 @@
+{# Building blocks of the Press theme. Import with context: {% from theme('macros.html') import ... with context %} #}
+
+{# The six faces of a three-dimensional book. Geometry and motion live in press.css / press.js #}
+{% macro book_faces(book, cover_id=None, eager=False) -%}
+  <span class="pbook-shadow" aria-hidden="true"></span>
+  <span class="pbook-3d">
+    <span class="pbook-face pbook-front">
+      <img class="pbook-cover"{% if cover_id %} id="{{ cover_id }}"{% endif %}
+           {% if not cover_id %}srcset="{{ book|get_cover_srcset }}"{% endif %}
+           src="{{ url_for('web.get_cover', book_id=book.id, resolution='og', c=book|last_modified) }}"
+           alt="{{ book.title }}" {% if not eager %}loading="lazy"{% endif %} decoding="async" draggable="false"/>
+      <span class="pbook-sheen" aria-hidden="true"></span>
+    </span>
+    <span class="pbook-face pbook-spine" aria-hidden="true">
+      <span class="pbook-spine-title">{{ book.title|shortentitle(60) }}</span>
+      {% if book.authors %}<span class="pbook-spine-author">{{ book.authors[0].name.replace('|',',')|shortentitle(28) }}</span>{% endif %}
+    </span>
+    <span class="pbook-face pbook-back" aria-hidden="true">
+      <span class="pbook-back-title">{{ book.title|shortentitle(80) }}</span>
+      {% if book.authors %}<span class="pbook-back-author">{{ book.authors[0].name.replace('|',',') }}</span>{% endif %}
+    </span>
+    <span class="pbook-face pbook-pages pbook-fore" aria-hidden="true"></span>
+    <span class="pbook-face pbook-pages pbook-top" aria-hidden="true"></span>
+    <span class="pbook-face pbook-pages pbook-bottom" aria-hidden="true"></span>
+  </span>
+{%- endmacro %}
+
+{% macro rating_stars(rating) -%}
+  <div class="rating" aria-label="{{ (rating/2)|int }} / 5">
+    {% for number in range((rating/2)|int(2)) %}
+      <i class="bi bi-star-fill"></i>
+      {% if loop.last and loop.index < 5 %}
+        {% for numer in range(5 - loop.index) %}
+          <i class="bi bi-star"></i>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro author_links(authors) -%}
+  {% for author in authors %}
+    {% if loop.index > g.config_authors_max and g.config_authors_max != 0 %}
+      {% if not loop.first %}
+        <span class="author-hidden-divider">&amp;</span>
+      {% endif %}
+      <a class="author-name author-hidden" href="{{url_for('web.books_list', data='author', sort_param='stored', book_id=author.id) }}">{{author.name.replace('|',',')|shortentitle(30)}}</a>
+      {% if loop.last %}
+        <a href="#" class="author-expand" data-authors-max="{{g.config_authors_max}}" data-collapse-caption="({{_('reduce')}})">(...)</a>
+      {% endif %}
+    {% else %}
+      {% if not loop.first %}
+        <span>&amp;</span>
+      {% endif %}
+      <a class="author-name" href="{{url_for('web.books_list', data='author', sort_param='stored', book_id=author.id) }}">{{author.name.replace('|',',')|shortentitle(30)}}</a>
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}
+
+{# One book of a listing. `entry` is a row of the listing queries: entry.Books plus the read flag in entry[2] #}
+{% macro press_book(entry, dom_id='books', series_link=True) -%}
+  {% set book = entry.Books %}
+  <article class="pbook book session" id="{{ dom_id }}" data-book-id="{{ book.id }}" style="--seed: {{ (book.id * 7) % 17 }}">
+    <a class="pbook-link" href="{{ url_for('web.show_book', book_id=book.id) }}" title="{{ book.title }}">
+      {{ book_faces(book) }}
+      {% if entry[2] == True %}<span class="pbook-read" title="{{_('Read')}}"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">{{_('Read')}}</span></span>{% endif %}
+    </a>
+    <div class="pbook-meta meta">
+      <a href="{{ url_for('web.show_book', book_id=book.id) }}">
+        <p title="{{ book.title }}" class="title">{{ book.title|shortentitle }}</p>
+      </a>
+      <p class="author">
+        {{ author_links(book.authors) }}
+        {% if book.data|music %}
+          <i class="bi bi-music-note-beamed"></i>
+        {% endif %}
+      </p>
+      {% if book.series.__len__() > 0 %}
+      <p class="series">
+        {% if series_link %}
+          <a href="{{url_for('web.books_list', data='series', sort_param='stored', book_id=book.series[0].id )}}">{{book.series[0].name}}</a>
+        {% else %}
+          <span>{{book.series[0].name}}</span>
+        {% endif %}
+        ({{book.series_index|formatfloat(2)}})
+      </p>
+      {% endif %}
+      {% if book.ratings.__len__() > 0 %}
+        {{ rating_stars(book.ratings[0].rating) }}
+      {% endif %}
+    </div>
+    {% if book.comments|length > 0 and book.comments[0].text|length > 0 %}
+      <p class="pbook-blurb" hidden>{{ book.comments[0].text|striptags|truncate(420) }}</p>
+    {% endif %}
+  </article>
+{%- endmacro %}
+
+{# Wraps a list of books: a grid of standing books that can turn into the scroll-driven stack #}
+{% macro listing_open(default_view='grid', more=True) -%}
+  <div class="press-listing{% if more %} press-load-more{% endif %}" data-view="{{ default_view }}" data-default-view="{{ default_view }}">
+    <div class="press-stage">
+      <aside class="press-stage-info" aria-live="polite">
+        <div class="press-stage-count"><span class="press-stage-index">1</span><span class="press-stage-total"></span></div>
+        <div class="press-stage-text"></div>
+        <a class="press-btn press-stage-open" href="#"><span>{{_('Book Details')}}</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </aside>
+      <div class="press-books">
+{%- endmacro %}
+
+{% macro listing_close() -%}
+      </div>
+      <div class="press-stage-hint" aria-hidden="true"><i class="bi bi-mouse"></i> <i class="bi bi-arrow-down-short"></i></div>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro view_toggle() -%}
+  <div class="press-view-toggle" role="group" aria-label="{{_('View')}}">
+    <button type="button" class="press-icon-btn" data-press-view="stack" title="{{_('Books')}} — stack" aria-pressed="false"><i class="bi bi-layers" aria-hidden="true"></i></button>
+    <button type="button" class="press-icon-btn" data-press-view="grid" title="{{_('Books')}} — {{_('Grid')}}" aria-pressed="false"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
+  </div>
+{%- endmacro %}
+
+{% macro sort_link(id, title, href, icons, active) -%}
+  <a data-bs-toggle="tooltip" title="{{ title }}" id="{{ id }}" class="btn btn-primary btn-sm{% if active %} active{% endif %}" href="{{ href }}">{% for icon in icons %}<i class="bi {{ icon }}"></i>{% if not loop.last %} {% endif %}{% endfor %}</a>
+{%- endmacro %}

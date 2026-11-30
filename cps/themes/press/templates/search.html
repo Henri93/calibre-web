@@ -1,0 +1,70 @@
+{% extends theme("layout.html") %}
+{% from theme('macros.html') import press_book, listing_open, listing_close, view_toggle with context %}
+{% block body %}
+<div class="discover press-section press-search-results">
+    {% if entries|length < 1 %}
+      <h2 class="press-title">{{_('No Results Found')}}</h2>
+      <p>{{_('Search Term:')}} {{adv_searchterm}}</p>
+    {% else %}
+      <header class="press-section-head">
+        <h2 class="press-title"><span class="press-count">{{result_count}}</span> {{_('Results for:')}} <em>{{adv_searchterm}}</em></h2>
+        <div class="press-tools">{{ view_toggle() }}</div>
+      </header>
+      {% if current_user.is_authenticated %}
+        {% if current_user.shelf.all() or g.shelves_access %}
+          <div id="shelf-actions" class="btn-toolbar" role="toolbar">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="btn-group" role="group" aria-label="Add to shelves">
+              <button id="add-to-shelf" type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="bi bi-list"></span> {{_('Add to shelf')}}
+                <span class="caret"></span>
+              </button>
+              <ul id="add-to-shelves" class="dropdown-menu" aria-labelledby="add-to-shelf">
+                {% for shelf in g.shelves_access %}
+                  {% if not shelf.is_public or current_user.role_edit_shelfs() %}
+                    <li><a class="dropdown-item postAction" role="button" data-action="{{ url_for('shelf.search_to_shelf', shelf_id=shelf.id) }}"> {{shelf.name}}{% if shelf.is_public == 1 %} {{_('(Public)')}}{% endif %}</a></li>
+                  {% endif %}
+                {%endfor%}
+              </ul>
+            </div>
+            <div class="btn-group" role="group" aria-label="Remove from shelves">
+              <button id="remove-from-shelf" type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="bi bi-list"></span> {{_('Remove from shelf')}}
+                <span class="caret"></span>
+              </button>
+              <ul id="remove-from-shelves" class="dropdown-menu" aria-labelledby="remove-from-shelf">
+                {% for shelf in g.shelves_access %}
+                  {% if not shelf.is_public or current_user.role_edit_shelfs() %}
+                    <li><a class="dropdown-item postAction" role="button" data-action="{{ url_for('shelf.search_from_shelf', shelf_id=shelf.id) }}"> {{shelf.name}}{% if shelf.is_public == 1 %} {{_('(Public)')}}{% endif %}</a></li>
+                  {% endif %}
+                {%endfor%}
+              </ul>
+            </div>
+
+          </div>
+        {% endif %}
+      {% endif %}
+      <div class="filterheader press-sort"><!-- ToDo: Implement filter for search results -->
+        <a id="new" data-bs-toggle="tooltip" title="{{_('Sort according to book date, newest first')}}" class="btn btn-primary{% if order == "new" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='new', query=query)}}"><span class="bi bi-sort-down"></span></a>
+        <a id="old" data-bs-toggle="tooltip" title="{{_('Sort according to book date, oldest first')}}" class="btn btn-primary{% if order == "old" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='old', query=query)}}"><span class="bi bi-sort-up"></span></a>
+        <a id="asc" data-bs-toggle="tooltip" title="{{_('Sort title in alphabetical order')}}" class="btn btn-primary{% if order == "abc" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='abc', query=query)}}"><span class="bi bi-type"></span><span class="bi bi-sort-alpha-down"></span></a>
+        <a id="desc" data-bs-toggle="tooltip" title="{{_('Sort title in reverse alphabetical order')}}" class="btn btn-primary{% if order == "zyx" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='zyx', query=query)}}"><span class="bi bi-type"></span><span class="bi bi-sort-alpha-down-alt"></span></a>
+        <a id="auth_az" data-bs-toggle="tooltip" title="{{_('Sort authors in alphabetical order')}}" class="btn btn-primary{% if order == "authaz" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='authaz', query=query)}}"><span class="bi bi-person"></span><span class="bi bi-sort-alpha-down"></span></a>
+        <a id="auth_za" data-bs-toggle="tooltip" title="{{_('Sort authors in reverse alphabetical order')}}" class="btn btn-primary{% if order == "authza" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='authza', query=query)}}"><span class="bi bi-person"></span><span class="bi bi-sort-alpha-down-alt"></span></a>
+        <a id="pub_new" data-bs-toggle="tooltip" title="{{_('Sort according to publishing date, newest first')}}" class="btn btn-primary{% if order == "pubnew" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='pubnew', query=query)}}"><span class="bi bi-calendar3"></span><span class="bi bi-sort-down"></span></a>
+        <a id="pub_old" data-bs-toggle="tooltip" title="{{_('Sort according to publishing date, oldest first')}}" class="btn btn-primary{% if order == "pubold" %} active{% endif%}" href="{{url_for('web.books_list', data=page, sort_param='pubold', query=query)}}"><span class="bi bi-calendar3"></span><span class="bi bi-sort-up"></span></a>
+      </div>
+  {% endif %}
+
+  {{ listing_open(more=False) }}
+    {% for entry in entries %}
+      {% if entry.Books.has_cover is defined %}
+        {{ press_book(entry) }}
+      {% endif %}
+    {% endfor %}
+  {{ listing_close() }}
+</div>
+{% endblock %}
+{% block js %}
+<!--script src="{{ url_for('static', filename='js/libs/popper.min.js') }}"></script-->
+{% endblock %}

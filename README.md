@@ -2,6 +2,13 @@
 
 Calibre-Web is a web app that offers a clean and intuitive interface for browsing, reading, and downloading eBooks using a valid [Calibre](https://calibre-ebook.com) database.
 
+> **This fork adds the Press theme** — a dark, editorial interface that shows the library as
+> three-dimensional books: a scroll-driven stack on the home page, a grid of standing volumes that
+> lean towards the pointer, and book pages with a volume you can turn by dragging.
+> It is a theme on top of upstream Calibre-Web, not a rewrite: every feature, the settings database
+> and the Calibre library format are unchanged. See [Press theme](#press-theme) for details and for
+> moving an existing installation over.
+
 [![License](https://img.shields.io/github/license/janeczku/calibre-web?style=flat-square)](https://github.com/janeczku/calibre-web/blob/master/LICENSE)
 ![Commit Activity](https://img.shields.io/github/commit-activity/w/janeczku/calibre-web?logo=github&style=flat-square&label=commits)
 [![All Releases](https://img.shields.io/github/downloads/janeczku/calibre-web/total?logo=github&style=flat-square)](https://github.com/janeczku/calibre-web/releases)
@@ -29,6 +36,61 @@ Calibre-Web is a web app that offers a clean and intuitive interface for browsin
 *This software is a fork of [library](https://github.com/mutschler/calibreserver) and licensed under the GPL v3 License.*
 
 ![Main screen](https://github.com/janeczku/calibre-web/wiki/images/main_screen.png)
+
+## Press theme
+
+*Press Theme (3D Books)* is the default theme of new installations of this fork and can be chosen
+for existing ones under *Admin → Edit UI Configuration → Theme*. The stock themes are still there.
+
+- **Stack** (home page): books lie in a pile, spine out, in the colour of their cover. Scrolling,
+  the arrow keys or a click bring one book to the front, where it stands up next to its title,
+  author and description. The grid/stack switch at the top right is remembered per browser.
+- **Grid** (shelves, search, authors, series, categories, …): standing volumes with real spines and
+  page edges that rise into view, lean towards the pointer, and load further pages while scrolling.
+- **Book page**: a large volume that can be turned by dragging (or with ← →), with the page tinted
+  in the cover's colour. Opening a book and going back morphs between the two pages in browsers that
+  support cross-document view transitions.
+- `/` focuses the search field. Animations are switched off for visitors who prefer reduced motion.
+- Reading, downloading, send-to-eReader, shelves, read/archive states, metadata editing, uploads,
+  the books table, user and admin pages, OPDS, Kobo sync and the simple e-reader theme work as in
+  upstream. Pages without a Press-specific template use the upstream template in the Press skin.
+- Everything is served locally (fonts included); nothing is loaded from other hosts.
+
+The theme consists of `cps/themes/press/`, `cps/static/css/press.css` and `cps/static/js/press.js`.
+
+### Moving an existing Calibre-Web installation to this fork
+
+Accounts, passwords, shelves, read states, Kobo sync state and all settings live in the settings
+directory (`app.db`, `gdrive.db`, `.key`); book metadata lives in the Calibre library
+(`metadata.db`). This fork reads and writes both exactly like upstream, so it runs on the existing
+files in place. `press_migrate.py` makes the switch verifiable:
+
+```bash
+python3 press_migrate.py inspect --config ~/.calibre-web   # read-only: accounts, shelves, library, integrity
+python3 press_migrate.py migrate --config ~/.calibre-web   # with Calibre-Web stopped
+```
+
+`migrate` checks the integrity of all databases, writes a snapshot to
+`<settings>/backups/press-<timestamp>/` (including `.key` and a copy of `metadata.db`), rehearses the
+schema upgrade on a copy, applies it, and then compares every account and every row of user data
+with the state before. If anything differs, the backup is put back and the command fails. The
+Calibre library is never written; this is verified by checksum. `rollback` restores a snapshot.
+
+For a systemd-managed installation (for example a `pip` install on a Raspberry Pi) one script does
+all of it and leaves the previous installation untouched:
+
+```bash
+git clone -b press-theme https://github.com/Henri93/calibre-web.git ~/calibre-web-press
+cd ~/calibre-web-press
+./press_install.sh --check      # optional: report only, changes nothing
+./press_install.sh              # own virtualenv, migrate, restart the service from this checkout
+./press_install.sh --uninstall  # back to the previous installation
+```
+
+It creates `venv/` inside the checkout, installs the optional packages the old installation had,
+stops the service, runs the migration, and activates the checkout through a systemd drop-in
+(`/etc/systemd/system/<service>.service.d/press.conf`) that keeps the same settings directory via
+`CALIBRE_DBPATH`. Updating later is `git pull && ./press_install.sh`.
 
 ## Features
 

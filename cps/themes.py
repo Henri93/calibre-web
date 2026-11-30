@@ -60,6 +60,22 @@ THEMES = (
         "show_home_shortcuts": False,
         "profile_dropdown": False,
         "show_upload_loader": False
+    },
+    {
+        "id": 3,
+        "identifier": "press",
+        "label": "Press Theme (3D Books)",
+        "configurable": True,
+        "css_files": (
+            "css/press.css",
+        ),
+        "js_files": (
+            "js/press.js",
+        ),
+        "body_class": "press",
+        "show_home_shortcuts": False,
+        "profile_dropdown": False,
+        "show_upload_loader": False
     }
 )
 

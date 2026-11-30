@@ -27,7 +27,8 @@ import mimetypes
 
 from flask import Flask
 from flask.sessions import SecureCookieSessionInterface
-from flask_themes2 import Themes
+from flask_themes2 import Themes, active_theme, get_theme_manager, get_theme_template_name
+from jinja2 import pass_context
 from .MyLoginManager import MyLoginManager
 from flask_principal import Principal
 
@@ -118,6 +119,20 @@ if limiter_present:
 else:
     limiter = None
 
+@pass_context
+def theme_template_with_fallback(ctx, template_name, fallback=True):
+    """Resolve a template of the active theme, falling back to the default theme's version of it."""
+    from . import themes
+    try:
+        active = active_theme(ctx)
+    except RuntimeError:
+        active = themes.get_default_theme()["identifier"]
+    themed_name = get_theme_template_name(active, template_name)
+    if not fallback or get_theme_manager().template_exists(themed_name):
+        return themed_name
+    return get_theme_template_name(themes.get_default_theme()["identifier"], template_name)
+
+
 class ScriptNameSessionInterface(SecureCookieSessionInterface):
     def get_cookie_path(self, app):
         # Called once per response, after request context exists
@@ -183,6 +198,8 @@ def create_app():
     app.wsgi_app = ReverseProxied(app.wsgi_app)
     if not hasattr(app, "theme_manager"):
         themes_extension.init_themes(app)
+    # Themes may ship only a subset of templates: resolve everything else from the default theme
+    app.jinja_env.globals["theme"] = theme_template_with_fallback
 
     if os.environ.get('FLASK_DEBUG'):
         cache_buster.init_cache_busting(app)
