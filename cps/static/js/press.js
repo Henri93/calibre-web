@@ -737,6 +737,16 @@
             link.removeAttribute("data-bs-target");
         });
 
+        // the stock script focuses a filled search field; on touch screens that only pops up the keyboard
+        if (window.matchMedia("(pointer: coarse)").matches) {
+            window.setTimeout(function () {
+                var field = doc.getElementById("query");
+                if (field && doc.activeElement === field) {
+                    field.blur();
+                }
+            }, 0);
+        }
+
         // confirmations fade away by themselves, errors stay until the next page
         window.setTimeout(function () {
             Array.prototype.forEach.call(doc.querySelectorAll("#flash_success, #flash_info"), function (alert) {
