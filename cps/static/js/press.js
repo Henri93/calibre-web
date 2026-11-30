@@ -208,6 +208,42 @@
             }
         });
 
+        // On touch screens a swipe moves exactly one book. Free scrolling with momentum would fly past
+        // a dozen of them, so vertical swipes on the stage are taken over instead of scrolling the page.
+        var stage = listing.querySelector(".press-stage");
+        var swipe = null;
+        stage.addEventListener("touchstart", function (e) {
+            swipe = self.on && e.touches.length === 1 ?
+                {x: e.touches[0].clientX, y: e.touches[0].clientY, axis: ""} : null;
+        }, {passive: true});
+        stage.addEventListener("touchmove", function (e) {
+            if (!swipe || !self.on) {
+                return;
+            }
+            var dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+            if (!swipe.axis) {
+                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+                    return;
+                }
+                swipe.axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+            }
+            if (swipe.axis === "y" && e.cancelable) {
+                e.preventDefault();
+            }
+        }, {passive: false});
+        stage.addEventListener("touchend", function (e) {
+            if (swipe && swipe.axis === "y" && self.on) {
+                var dy = e.changedTouches[0].clientY - swipe.y;
+                if (Math.abs(dy) > 24) {
+                    self.stepBy(dy < 0 ? 1 : -1);
+                }
+            }
+            swipe = null;
+        });
+        stage.addEventListener("touchcancel", function () {
+            swipe = null;
+        });
+
         this.booksEl.addEventListener("click", function (e) {
             if (!self.on) {
                 return;
@@ -283,6 +319,22 @@
     Stack.prototype.go = function (index) {
         index = clamp(index, 0, this.books.length - 1);
         window.scrollTo({top: this.top() + index * this.step, behavior: reduceMotion ? "auto" : "smooth"});
+    };
+
+    /* one book forwards or backwards; past either end the page itself moves on */
+    Stack.prototype.stepBy = function (direction) {
+        var self = this;
+        var from = this.pending === undefined ? this.active : this.pending;
+        var target = from + direction;
+        window.clearTimeout(this.pendingTimer);
+        if (target < 0 || target > this.books.length - 1) {
+            this.pending = undefined;
+            window.scrollBy({top: direction * window.innerHeight * 0.85, behavior: reduceMotion ? "auto" : "smooth"});
+            return;
+        }
+        this.pending = target;
+        this.pendingTimer = window.setTimeout(function () { self.pending = undefined; }, 700);
+        this.go(target);
     };
 
     Stack.prototype.sync = function () {
