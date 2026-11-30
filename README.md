@@ -58,6 +58,22 @@ for existing ones under *Admin → Edit UI Configuration → Theme*. The stock t
 
 The theme consists of `cps/themes/press/`, `cps/static/css/press.css` and `cps/static/js/press.js`.
 
+### The library in 3D and VR
+
+*Browse → Books — 3D / VR* (`/library3d`) shows the newest books as a curved bookcase around you,
+built with Meta's [Immersive Web SDK](https://iwsdk.dev). Point at a book and it slides out of its
+row; select it and it comes to you with its cover; select it again to open its page.
+
+- In a normal browser: drag (or swipe, or use ← →) to look around, click or tap to pick a book.
+- In a headset (Meta Quest and other WebXR devices): open the page in the headset's browser and
+  press **VR**. Point a controller and pull the trigger to pick a book; a picked book can be grabbed
+  and turned. Browsers only allow immersive sessions on **HTTPS** pages, so the VR button appears
+  only when Calibre-Web is reached over HTTPS (its own certificate settings, a reverse proxy, or
+  e.g. `tailscale serve`).
+- Sources are in `xr/`; the built scene is committed in `cps/static/xr/`, so the server needs no
+  Node. Rebuild with `cd xr && npm install && npm run build`. Controller models are served from the
+  instance itself, nothing is fetched from other hosts.
+
 ### Moving an existing Calibre-Web installation to this fork
 
 Accounts, passwords, shelves, read states, Kobo sync state and all settings live in the settings

@@ -1,0 +1,145 @@
+/* Page chrome around the 3D library (cps/static/xr, sources in /xr) */
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/press/newsreader-latin-wght-normal.woff2") format("woff2");
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #121110;
+  color: #ece6da;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+#scene:active { cursor: grabbing; }
+#scene.is-pointing { cursor: pointer; }
+#scene canvas { display: block; width: 100%; height: 100%; }
+
+.l3d-bar {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.l3d-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(236, 230, 218, 0.22);
+  border-radius: 999px;
+  background: rgba(18, 17, 16, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #ece6da;
+  font: inherit;
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.l3d-btn:hover { background: rgba(236, 230, 218, 0.12); }
+.l3d-btn[hidden] { display: none; }
+
+.l3d-primary {
+  background: #ece6da;
+  border-color: #ece6da;
+  color: #1b1509;
+}
+
+.l3d-primary:hover { background: #e3b66f; border-color: #e3b66f; }
+
+.l3d-status {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(18, 17, 16, 0.6);
+  color: #b9b2a5;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.l3d-status.is-quiet { opacity: 0; }
+
+.l3d-card {
+  position: fixed;
+  left: max(16px, 4vw);
+  bottom: max(26px, 8vh);
+  width: min(26rem, calc(100vw - 32px));
+  padding: 22px 24px 20px;
+  border: 1px solid rgba(236, 230, 218, 0.14);
+  border-radius: 18px;
+  background: rgba(18, 17, 16, 0.78);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  animation: l3d-rise 0.5s cubic-bezier(0.22, 0.8, 0.22, 1) both;
+}
+
+.l3d-card[hidden] { display: none; }
+
+@keyframes l3d-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+.l3d-author {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #b9b2a5;
+}
+
+.l3d-title {
+  margin: 0;
+  font-family: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.l3d-series {
+  margin: 8px 0 0;
+  font-family: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
+  font-style: italic;
+  color: #857f74;
+}
+
+.l3d-series:empty { display: none; }
+
+.l3d-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}

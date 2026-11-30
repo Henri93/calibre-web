@@ -118,6 +118,7 @@
                 <li id="nav_{{element['id']}}" {% if page == element['page'] %}class="active"{% endif %}><a href="{% if element['no_param'] %}{{url_for(element['link'], data=element['page'])}}{%else%}{{url_for(element['link'], data=element['page'], sort_param='stored')}}{% endif %}"><i class="bi {{ element['glyph'] }} layout-icon" aria-hidden="true"></i> {{_(element['text'])}}</a></li>
               {% endif %}
             {% endfor %}
+            <li id="nav_library3d"><a href="{{url_for('library3d.show_library3d')}}"><i class="bi bi-badge-3d layout-icon" aria-hidden="true"></i> {{_('Books')}} — 3D / VR</a></li>
             <li class="nav-head public-shelves">{{_('Shelves')}}</li>
             {% for shelf in g.shelves_access %}
               <li><a href="{{url_for('shelf.show_shelf', shelf_id=shelf.id)}}"><i class="bi bi-bookmarks layout-icon shelf" aria-hidden="true"></i> <span class="press-shelf-name">{{shelf.name|shortentitle(40)}}{% if shelf.is_public == 1 %} {{_('(Public)')}}{% endif %}</span> <span class="badge badge-sm rounded-pill">{{shelf.books.all()|length}}</span></a></li>

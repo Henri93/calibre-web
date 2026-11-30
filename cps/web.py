@@ -106,6 +106,9 @@ def add_security_headers(resp):
         csp += " *"
     if request.endpoint == "web.read_book":
         csp += " blob: ; style-src-elem 'self' blob: 'unsafe-inline'"
+    if request.endpoint == "library3d.show_library3d":
+        # the WebXR runtime instantiates embedded WebAssembly modules and starts workers from blobs
+        csp += "; connect-src 'self' data: blob:; worker-src 'self' blob:"
     csp += "; object-src 'none';"
     resp.headers['Content-Security-Policy'] = csp
     resp.headers['X-Content-Type-Options'] = 'nosniff'

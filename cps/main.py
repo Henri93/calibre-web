@@ -31,6 +31,7 @@ def main():
     app = create_app()
 
     from .web import web
+    from .library3d import library3d
     from .basic import basic
     from .opds import opds
     from .admin import admi
@@ -65,6 +66,7 @@ def main():
     app.register_blueprint(search)
     app.register_blueprint(tasks)
     app.register_blueprint(web)
+    app.register_blueprint(library3d)
     app.register_blueprint(basic)
     limiter.limit("3/minute", key_func=request_username)(opds)
     app.register_blueprint(opds)
